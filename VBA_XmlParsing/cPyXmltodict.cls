@@ -240,7 +240,7 @@ Private Sub LocaltoXmlNextElement(CurrentContainer_ As cPyDicList, Element_ As S
     For I = 0 To CurrentContainer_.Imax
         If CurrentContainer_.Key(I) <> VBA_ElementDelete Then
             If CurrentContainer_.Key(I) = VBA_TextMarker Then
-                Element_ = Element_ & CurrentContainer_.ValueIndex(I)
+                Element_ = Element_ & EscapeXml(CurrentContainer_.ValueIndex(I))
                 GoTo NextI
             End If
             
@@ -256,7 +256,7 @@ Private Sub LocaltoXmlNextElement(CurrentContainer_ As cPyDicList, Element_ As S
                 If IsEmpty(CurrentContainer_.ValueIndex(I)) Then
                     Element_ = Element_ & vbTabString & "<" & CurrentContainer_.Key(I) & localWriteAttributes(CurrentContainer_.ValueIndex(I).MyTyp) & "/>" & Chr(13)
                 Else
-                    Element_ = Element_ & vbTabString & "<" & CurrentContainer_.Key(I) & localWriteAttributes(CurrentContainer_.ValueIndex(I).MyTyp) & ">" & CurrentContainer_.ValueIndex(I) & "</" & CurrentContainer_.Key(I) & ">" & Chr(13)
+                    Element_ = Element_ & vbTabString & "<" & CurrentContainer_.Key(I) & localWriteAttributes(CurrentContainer_.ValueIndex(I).MyTyp) & ">" & EscapeXml(CurrentContainer_.ValueIndex(I)) & "</" & CurrentContainer_.Key(I) & ">" & Chr(13)
                 End If
             End If
         End If
@@ -271,7 +271,7 @@ Private Function localWriteAttributes(Attributes_ As Variant) As String
     If Not IsEmpty(Attributes_) Then
         If IsObject(Attributes_) Then
             For I = 0 To Attributes_.Imax
-                localStrng = localStrng & " " & Attributes_.Key(I) & "=""" & Attributes_.ValueIndex(I) & """"
+                localStrng = localStrng & " " & Attributes_.Key(I) & "=""" & EscapeXml(Attributes_.ValueIndex(I)) & """"
             Next I
         End If
     End If
@@ -303,3 +303,23 @@ Private Sub NextDebugPrintKeyConst(CurrentContainer_ As cPyDicList, KeyNameList_
         End If
     Next I
 End Sub
+
+Private Function EscapeXml(ByVal Text_ As Variant) As String
+    Dim sTemp As String
+    
+    If IsNull(Text_) Or IsEmpty(Text_) Then
+        EscapeXml = ""
+        Exit Function
+    End If
+    
+    sTemp = CStr(Text_)
+    
+    sTemp = Replace(sTemp, "&", "&amp;")
+    sTemp = Replace(sTemp, "<", "&lt;")
+    sTemp = Replace(sTemp, ">", "&gt;")
+    sTemp = Replace(sTemp, """", "&quot;")
+    sTemp = Replace(sTemp, "'", "&apos;")
+    
+    EscapeXml = sTemp
+End Function
+
