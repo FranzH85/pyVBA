@@ -18,10 +18,20 @@ A lightweight, blazing-fast, and zero-dependency VBA framework that brings the e
 
 ---
 
+## ⚡ Why `cPyXmltodict` Beats Standard `xmltodict` for Business XMLs
+
+While inspired by Python's `xmltodict`, `cPyXmltodict` solves three major pain points of dictionary-based XML parsers—making it ideal for strict XSD schemas like **XRechnung 3.0**, **ZUGFeRD**, and **SAP IDocs**:
+
+- **100% Sequence-Preserving:** Unlike Python's `xmltodict` (which groups same-named tags into lists and can scramble mixed sibling order on export), every node stays in its exact original document order.
+- **Clean Attribute Separation:** Node text stays directly accessible (`node("Price")`), while attributes live safely in `.MyTyp("currencyID")`—preventing unexpected data type changes when an attribute is added.
+- **Non-Destructive Node Removal:** Set any key to `VBA_ElementDelete` (`"VBA_ElementDelete"`) and `toXmlFile` skips it cleanly during export without rebuilding arrays.
+
+---
+
 ## 📦 Core Component Classes
 
 1. **`cPyDicList`**: The main data container mimicking Python's dictionary/list hybrids. Features advanced index manipulation, sequential safe-guarding, and comfort methods like `GetDefault`, `Pop`, and `getListByKey`.
-2. **`cPyXmltodict`**: The XML parsing engine that wraps native OS document object models into dynamic object structures with seamless file input/output workflows (`Parse`, `ParseFile`, `toXmlFile`). **This class replicates the core behavior of Python's `xmltodict.parse()`**.
+2. **`cPyXmltodict`**: The XML engine converting DOM structures into native objects with seamless file I/O (`Parse`, `ParseFile`, `toXmlFile`). **Inspired by Python's `xmltodict.parse()`, engineered for strict XSD sequence preservation.**
 3. **`cPySimpleObject`**: A universal variant vehicle utilizing a default member ID pointer (`VB_UserMemId = 0`) to handle primitive data types and deep sub-object assignments uniformly within bracket sequences.
 
 ---
