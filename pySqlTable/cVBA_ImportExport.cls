@@ -12,8 +12,8 @@ Option Explicit
 ' ==============================================================================
 ' CLASS: cVBA_ImportExport
 ' DEVELOPER: Franz Hardinger
-' HOMEPAGE / YOUTUBE: ""
-' GITHUB: https://github.com
+' HOMEPAGE / YOUTUBE: https://youtube.com/playlist?list=PLN2DwyVDu0Tg&si=0IejEgAii1--SJEw
+' GITHUB: https://github.com/FranzH85/pyVBA
 '
 ' REQUIREMENTS (WINDOWS ONLY):
 ' Uses Late Binding for VBIDE & WScript.Shell.
