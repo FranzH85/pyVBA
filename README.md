@@ -15,12 +15,13 @@ The component files located directly in the root directory are **universal** and
 * **`cPySimpleObject.cls`**: A universal variant vessel utilizing a default member ID pointer (`VB_UserMemId = 0`) to handle primitive data and complex references uniformly.
 * **`clsJson.cls`**: The universal core JSON processing module.
 * **`cVBA_ImportExport.cls`**: Automated source code exporter and hybrid importer (`.bas`, `.cls`, `.frm`) for clean Git and SVN version control across Excel, Word, and Access – including zero-config Windows folder shortcut (`src.lnk`) and OneDrive support.
+* **`cPySqlTable.cls`**: High-speed, zero-reference SQL and MS Access table wrapper built on top of `cPyDicList`, featuring Pandas-style cell indexing (`Table("Column", Row)`), bulk `GetRows` reading, transaction-safe batch `Insert`, and dynamic query/table execution across Access, Excel, and Word.
 
 ### 🔌 Application-Specific Extensions
 These subfolders contain specialized classes tailored strictly for the object models of their respective Microsoft Office host applications:
 * 📂 **`Word/`**: Contains `cPyWordTable.cls` and `cPyBookmark.cls` to map parsed XML/JSON data structures natively onto Word text grids and document bookmarks via inline markup.
 * 📂 **`Excel/`**: Contains `cPyExcelTable.cls` as well as tools, worksheet handlers, and data structures tailored exclusively for high-speed Excel automation.
-* 📂 **`Access/`**: Contains `cPySqlTable.cls` and database-handling classes designed for high-speed SQL and Microsoft Access automation (usable natively inside Access as well as remotely from Excel and Word via Late Binding).
+* 📂 **`Access/`**: Contains database-handling classes and tools tailored for Microsoft Access and SQL automation.
 
 ### 🔬 Practical Examples & Showcases
 These directories contain implementation examples, test procedures, and specific showcase files featured in video tutorials:
@@ -35,8 +36,6 @@ These directories contain implementation examples, test procedures, and specific
 
 ## 📺 Video Tutorials & Demos
 
-## 📺 Video Tutorials & Demos
-
 Step-by-step video tutorials demonstrating the entire `pyVBA` ecosystem in action are available on YouTube (**[Franz Hardinger @FranzH85](https://youtube.com/playlist?list=PLN2DwyVDu0Tg&si=cEfDaajWDr00PRsW)**):
 
 * 🗄️ **SQL & MS Access (`cPySqlTable`):** Excel, Access & SQL in VBA im PYTHON PANDAS-Style! *(New)*
@@ -46,7 +45,6 @@ Step-by-step video tutorials demonstrating the entire `pyVBA` ecosystem in actio
 * 🐍 **XML Parsing (`cPyXmltodict`):** VBA XML parsen wie in PYTHON! (xmltodict für Excel & Word)
 * 📦 **JSON Parsing (`clsJson`):** VBA JSON Parsing im Python-Style: Verschachtelte Daten genial einfach auslesen!
 * ⚙️ **Core Data Structure (`cPyDicList`):** Python Dic List in VBA: cPyDicList
-
 
 ---
 
@@ -61,7 +59,7 @@ To achieve true Python bracket-chaining without appending `.Value` explicitly on
 
 ### Environment Reference (Windows Only)
 * **For `cPySqlTable.cls` & `cPyExcelTable.cls`:** **No VBA References required!** Both classes run completely natively via Late Binding (`DAO.DBEngine.120` for SQL/Access) out-of-the-box in Access, Excel, and Word.
-* **For `cPyXmltodict.cls`:** To enable native high-performance XML parsing, open the VBA Editor, navigate to **Tools** -> **References**, and check **Microsoft XML, v6.0** (MSXML2).
+* **For `cPyXmltodict.cls`:** **No VBA References required!** Uses native Late Binding (`MSXML2.DOMDocument.6.0` and `ADODB.Stream`) out-of-the-box.
 * **For `cVBA_ImportExport.cls`:** No VBA References are required (uses Late Binding), but you must enable **"Trust access to the VBA project object model"** once under **File** -> **Options** -> **Trust Center** -> **Trust Center Settings** -> **Macro Settings**.
 
 *(Note: The ADODB binary stream engine utilized for clean UTF-8 file exporting uses Late-Binding within the source code and does not require an explicit library reference in the menu!)*
