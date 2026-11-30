@@ -36,7 +36,7 @@ To use true Python syntax without constantly appending `.Value` (e.g., `Tbl("Col
 
 ### Required References
 * For standalone use of **`cPyExcelTable`**, **no** additional references are needed – the class runs completely natively.
-* If you also use the XML combination with **`cPyXmltodict`**, go to **Tools** -> **References** and check **Microsoft XML, v6.0**.
+* If you also use the XML combination with cPyXmltodict, no additional references are required either (uses Late Binding).**.
 
 ---
 

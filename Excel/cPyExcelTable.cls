@@ -9,6 +9,48 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Option Explicit
 
+' ==============================================================================
+' CLASS: cPyExcelTable
+' DEVELOPER: Franz Hardinger
+' HOMEPAGE / YOUTUBE: https://www.youtube.com/playlist?list=PLN2DwyVDu0Tg
+' GITHUB: https://github.com/FranzH85/pyVBA/tree/main
+'
+' REQUIREMENTS (WINDOWS / EXCEL ONLY):
+' No manual VBA References (Tools -> References) required!
+' Requires 'cPyDicList.cls' from the pyVBA Core Framework.
+' ==============================================================================
+' LICENSE: MIT License
+'
+' Copyright (c) 2026 Franz Hardinger
+'
+' Permission is hereby granted, free of charge, to any person obtaining a copy
+' of this software and associated documentation files (the "Software"), to deal
+' in the Software without restriction, including without limitation the rights
+' to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+' copies of the Software, and to permit persons to whom the Software is
+' furnished to do so, subject to the following conditions:
+'
+' The above copyright notice and this permission notice shall be included in all
+' copies or substantial portions of the Software.
+'
+' THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+' IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+' FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+' AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+' LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+' OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+' SOFTWARE.
+' ==============================================================================
+'
+' DESCRIPTION:
+' A high-speed, zero-dependency Excel table wrapper for Windows VBA built
+' natively on top of 'cPyDicList'. Brings Python Pandas-like DataFrame syntax
+' (Table("Column", Row)), bulk Variant-array reading/writing (TableRange,
+' TableRangeToEnd, TableToRange), and dynamic column/row manipulation directly
+' into Microsoft Excel.
+' ==============================================================================
+
+
 Private Const VBA_RowDelete As String = "VBA_RowDelete"
 
 Public ExcelTable As cPyDicList
@@ -220,7 +262,7 @@ Function NameCellRange(ColumnName_ As String) As Range
     
     On Error GoTo ErrorHandler
     
-    RangeString = ExcelTable(ColumnName_).MyTyp & 1
+    RangeString = ExcelTable(ColumnName_).MyTyp & ExcelTable(ColumnName_).Key(0) - 1
     Set NameCellRange = MyWorksheet.Range(RangeString)
     
     Exit Function
