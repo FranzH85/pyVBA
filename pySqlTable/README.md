@@ -10,7 +10,7 @@ A lightweight, blazing-fast, and zero-dependency VBA framework that brings the c
 
 Want to see `cPySqlTable` in action? Watch the full step-by-step walkthrough (importing `.cls` files, Excel-to-Access pipelines, dynamic table creation, and `GetSelectNoNameInit` with Access queries) on YouTube:
 
-* ▶️ **Watch the Video Tutorial:** [Excel, Access & SQL in VBA im PYTHON PANDAS-Style! 🐼](https://youtu.be/cgcxhpGalf4) *(replace with your direct video URL once published)*
+* ▶️ **Watch the Video Tutorial:** [Excel, Access & SQL in VBA im PYTHON PANDAS-Style! 🐼](https://youtu.be/cgcxhpGalf4)
 * 📺 **More VBA & Python-Style Tutorials:** [Franz Hardinger on YouTube (@FranzH85)](https://www.youtube.com/@FranzH85)
 
 ---
@@ -25,12 +25,13 @@ Want to see `cPySqlTable` in action? Watch the full step-by-step walkthrough (im
 * **Full Table Lifecycle Management (Cross-Host):** Create and drop native Access tables (`CreateTable`, `DeleteTable`), update records (`Update`), or wipe table contents (`Delete`) – both directly inside Access and remotely from Excel or Word via `DbPath_` (`.accdb` / `.mdb`).
 * **Stored Access Queries & Parameters (`RunQuery`):** Execute saved Access action queries directly from Access, Excel, or Word – including clean parameter passing via `cPyDicList`.
 * **Seamless `cPyExcelTable` & `cPyXmltodict` Interchangeability:** Because all `pyVBA` classes share the same underlying `cPyDicList` memory structure, you can pass tables directly between Excel, Access, and XML without copying loops (`Set XlsTab.ExcelTable = SqlTab.SqlTable`).
+* **Direct SQL-to-XML Attribute Export (`GetSelectToXmlAttributesStruct` / `ReadRowsToXmlAttributesStruct`):** Query SQL tables and map records directly into a nested `cPyDicList` attribute structure compatible with `cPyXmltodict` – turning database rows into clean XML elements with attributes in a single call.
 
 ---
 
 ## 📦 Core Component Classes
 
-1. **`cPySqlTable`**: The main SQL and Access table wrapper (`GetSelect`, `ReadRows`, `ReadRowsNoNameInit`, `Insert`, `Update`, `Delete`, `CreateTable`, `DeleteTable`, `RunQuery`, `DeleteColumn`).
+1. **`cPySqlTable`**: The main SQL and Access table wrapper (`GetSelect`, `GetSelectNoNameInit`, `GetSelectToXmlAttributesStruct`, `ReadRows`, `ReadRowsNoNameInit`, `ReadRowsToXmlAttributesStruct`, `Insert`, `Update`, `Delete`, `CreateTable`, `DeleteTable`, `RunQuery`, `DeleteColumn`).
 2. **`cPyDicList`**: The underlying data container that combines Python's dictionaries and lists, enabling fast column and row management across the entire `pyVBA` ecosystem.
 
 ---
@@ -129,6 +130,34 @@ Sub Excel_To_Access_Pipeline()
     SqlTab.CreateTable "Artikel", True, DbPath
     SqlTab.Insert "Artikel", DbPath
 End Sub
+```
+
+### 4. Direct SQL-to-XML Pipeline (`GetSelectToXmlAttributesStruct`)
+Query records directly into an XML-ready `cPyDicList` attribute structure and serialize them with `cPyXmltodict`:
+
+```vba
+Sub SQL_To_XML_Attributes()
+    Dim Table As New cPySqlTable
+    Dim xml As New cPyXmltodict
+
+    ' 1. Define columns that will become XML attributes
+    Table.Append "fn"
+    Table.Append "text"
+
+    ' 2. Query data and map each row to a <tbl ... /> element structure
+    Table.GetSelectToXmlAttributesStruct "tbl", "tbl_fundef", "lc_id = 'ÖBB 5045'"
+
+    ' 3. Plug directly into cPyXmltodict (zero data copying!) and generate XML
+    Set xml.XmlObjekt = Table.SqlTable
+
+    Debug.Print xml.toXml
+End Sub
+```
+
+**Output:**
+```xml
+<tbl fn="..." text="..." />
+<tbl fn="..." text="..." />
 ```
 
 ---
