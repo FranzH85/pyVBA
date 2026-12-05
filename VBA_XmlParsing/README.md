@@ -15,6 +15,7 @@ A lightweight, blazing-fast, and zero-dependency VBA framework that brings the e
 * **Smart Sequence Arrays (`getListByKey`):** Extract and manipulate repeating XML segments (such as SAP IDoc segments or XRechnung invoice line items) into iterable collection lists while maintaining strict element ordering.
 * **Instant IntelliSense Autocompletion:** Utilize the `DebugPrintKeyConst` utility to automatically generate fully typed VBA string constants from any parsed XML file—converting XML colons (`invoice:Invoice`) into safe VBA underscores (`xml_invoice_Invoice`) for full autocomplete support.
 * **Template-Driven XML Exporting:** Dynamically swap out placeholders within structured XML templates via code and export fully valid UTF-8 strings into files using raw binary streams—eliminating trailing BOM issues.
+* **Direct XML-to-Table Conversion (`GetXmlAttributesToTableStruct`):** Flatten repeating XML elements with attributes directly into a tabular `cPyDicList` structure—making parsed XML data immediately compatible with `cPySqlTable` and `cPyExcelTable` without manual loops.
 
 ---
 
@@ -31,7 +32,7 @@ While inspired by Python's `xmltodict`, `cPyXmltodict` solves three major pain p
 ## 📦 Core Component Classes
 
 1. **`cPyDicList`**: The main data container mimicking Python's dictionary/list hybrids. Features advanced index manipulation, sequential safe-guarding, and comfort methods like `GetDefault`, `Pop`, and `getListByKey`.
-2. **`cPyXmltodict`**: The XML engine converting DOM structures into native objects with seamless file I/O (`Parse`, `ParseFile`, `toXmlFile`). **Inspired by Python's `xmltodict.parse()`, engineered for strict XSD sequence preservation.**
+2. **`cPyXmltodict`**: The XML engine converting DOM structures into native objects with seamless file I/O and table conversion (`Parse`, `ParseFile`, `toXml`, `toXmlFile`, `CreateXmlNode`, `GetXmlAttributesToTableStruct`). **Inspired by Python's `xmltodict.parse()`, engineered for strict XSD sequence preservation.**
 3. **`cPySimpleObject`**: A universal variant vehicle utilizing a default member ID pointer (`VB_UserMemId = 0`) to handle primitive data types and deep sub-object assignments uniformly within bracket sequences.
 
 ---
@@ -77,6 +78,29 @@ Sub YouTube_Demo_CreateXmlNode()
     
     ' Access attributes directly from metadata slots
     Debug.Print "Spezifikation:  " & xml.XmlObjekt("WarpAntrieb").MyTyp("Typ")      ' Output: Klasse 9
+End Sub
+```
+
+---
+
+## 📊 XML-to-Table Pipeline (`GetXmlAttributesToTableStruct`)
+Need to import XML attribute lists directly into a database or Excel sheet? `GetXmlAttributesToTableStruct` extracts all attributes from a collection of XML elements and converts them into a flat, column-based `cPyDicList` table structure—ready to be plugged straight into `cPySqlTable` or `cPyExcelTable` with zero copying:
+
+```vba
+Sub XML_Attributes_To_SQL_Table()
+    Dim xml As New cPyXmltodict
+    Dim SqlTab As New cPySqlTable
+
+    ' 1. Parse XML containing repeating elements with attributes
+    xml.Parse "<root><tbl fn='1' text='Abfahrt'/><tbl fn='2' text='Ankunft'/></root>"
+
+    ' 2. Convert element attributes directly into a tabular cPyDicList structure
+    '    (Pass a specific sub-node like xml.XmlObjekt("root"), or omit to use the root)
+    Set SqlTab.SqlTable = xml.GetXmlAttributesToTableStruct(xml.XmlObjekt("root"))
+
+    ' 3. Access values Python-style or push directly into MS Access
+    Debug.Print SqlTab("fn", 0) & ": " & SqlTab("text", 0)   ' Output: 1: Abfahrt
+    SqlTab.Insert "tbl_fundef"
 End Sub
 ```
 

@@ -273,10 +273,9 @@ Private Function localWriteAttributes(Attributes_ As Variant) As String
             For I = 0 To Attributes_.Imax
                 localStrng = localStrng & " " & Attributes_.Key(I) & "=""" & EscapeXml(Attributes_.ValueIndex(I)) & """"
             Next I
+            localWriteAttributes = localStrng
         End If
     End If
-    
-    localWriteAttributes = localStrng
 End Function
 
 Sub DebugPrintKeyConst()
@@ -323,3 +322,28 @@ Private Function EscapeXml(ByVal Text_ As Variant) As String
     EscapeXml = sTemp
 End Function
 
+Function GetXmlAttributesToTableStruct(Optional XmlNode_ As cPyDicList) As cPyDicList
+    Dim MyTableStruct As New cPyDicList
+    Dim I As Long
+    Dim I2 As Long
+    
+    If XmlNode_ Is Nothing Then
+        Set XmlNode_ = XmlObjekt
+    End If
+    
+    For I = 0 To XmlNode_.Imax
+        If Not IsEmpty(XmlNode_.ValueIndex(I).MyTyp) Then
+            If IsObject(XmlNode_.ValueIndex(I).MyTyp) Then
+                For I2 = 0 To XmlNode_.ValueIndex(I).MyTyp.Imax
+                    If Not MyTableStruct.Exists(XmlNode_.ValueIndex(I).MyTyp.Key(I2)) Then
+                        MyTableStruct.Append XmlNode_.ValueIndex(I).MyTyp.Key(I2), New cPyDicList
+                        MyTableStruct.LastValue.SetNewMaxIndex XmlNode_.Imax
+                    End If
+                    
+                    MyTableStruct(XmlNode_.ValueIndex(I).MyTyp.Key(I2)).UpdateWithIndex I, "", XmlNode_.ValueIndex(I).MyTyp.ValueIndex(I2)
+                Next I2
+            End If
+        End If
+    Next I
+    Set GetXmlAttributesToTableStruct = MyTableStruct
+End Function
