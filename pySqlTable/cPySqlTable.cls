@@ -179,6 +179,47 @@ Sub GetSelectNoNameInit(TableName_ As String, Optional WHERE_ As String, Optiona
     
 End Sub
 
+Sub GetSelectToXmlAttributesStruct(TagsName_ As String, TableName_ As String, Optional WHERE_ As String, Optional DISTINCT_ As Boolean, Optional OrderBy_ As String, Optional DbPath_ As String = "")
+    Dim dbe As Object
+    Dim db As Object
+    Dim rs As Object
+    Dim I As Long
+    Dim SqlString As String
+
+    SqlString = SqlTable.Key(0)
+
+    For I = 1 To SqlTable.Imax
+        SqlString = SqlString & ", " & SqlTable.Key(I)
+    Next I
+
+    If DISTINCT_ Then
+        SqlString = "SELECT DISTINCT " & SqlString
+    Else
+        SqlString = "SELECT " & SqlString
+    End If
+    
+    SqlString = SqlString & " FROM " & TableName_
+    
+    If WHERE_ <> "" Then
+        SqlString = SqlString & " WHERE " & WHERE_ & " "
+    End If
+
+    If OrderBy_ <> "" Then
+        SqlString = SqlString & " ORDER BY " & OrderBy_ & " "
+    End If
+
+    SqlString = SqlString & ";"
+
+    Set dbe = GetDbEngine(DbPath_)
+    If DbPath_ = "" Then Set db = dbe(0)(0) Else Set db = dbe.OpenDatabase(DbPath_)
+
+    Set rs = db.OpenRecordset(SqlString, dbOpenDynaset, dbSeeChanges)
+    ReadRowsToXmlAttributesStruct rs, TagsName_
+    rs.Close
+    If DbPath_ <> "" Then db.Close
+    
+End Sub
+
 Private Function GetDbEngine(Optional DbPath_ As String = "") As Object
     Dim MyApplication As Object
     
@@ -269,6 +310,52 @@ Sub ReadRowsNoNameInit(ByRef rs As Variant, Optional withID As Boolean = False)
     Next I
     
 End Sub
+
+Sub ReadRowsToXmlAttributesStruct(ByRef rs As Variant, TagsName_ As String)
+    Dim I As Long
+    Dim Imax As Long
+    Dim I2 As Long
+    Dim Data As Variant
+    Dim MyColumnName() As String
+    Dim maxColumn As Long
+    Dim currentData As Variant
+
+    If rs.EOF Then
+        SetNewMaxIndex -1
+        Exit Sub
+    End If
+
+    rs.MoveLast
+    Imax = rs.RecordCount
+    rs.MoveFirst
+    Data = rs.GetRows(Imax)
+    
+    maxColumn = SqlTable.Imax
+    ReDim MyColumnName(maxColumn)
+    
+    For I = 0 To maxColumn
+        MyColumnName(I) = SqlTable.Key(I)
+    Next I
+    
+    Set SqlTable = New cPyDicList
+    
+    Imax = Imax - 1
+    SqlTable.SetNewMaxIndex Imax
+    
+    For I = 0 To Imax
+        SqlTable.UpdateWithIndex I, TagsName_, New cPyDicList
+        Set SqlTable.ValueIndex(I).MyTyp = New cPyDicList
+        
+        SqlTable.ValueIndex(I).MyTyp.SetNewMaxIndex maxColumn
+        
+        For I2 = 0 To maxColumn
+            currentData = Data(I2, I)
+            SqlTable.ValueIndex(I).MyTyp.UpdateWithIndex I2, MyColumnName(I2), currentData
+        Next I2
+    Next I
+    
+End Sub
+
 
 Sub Insert(TableName_ As String, Optional DbPath_ As String = "")
     Dim dbe As Object
