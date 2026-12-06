@@ -502,9 +502,9 @@ Sub CreateTable(TableName_ As String, Optional withID_ As Boolean = False, Optio
     For I = 0 To SqlTable.Imax
         If ColDef <> "" Then ColDef = ColDef & ", "
         If SqlTable.ValueIndex(I).MyTyp = 1 Then
-            ColDef = ColDef & SqlTable.Key(I) & " DOUBLE"
+            ColDef = ColDef & "[" & SqlTable.Key(I) & "] DOUBLE"
         Else
-            ColDef = ColDef & SqlTable.Key(I) & " TEXT(255)"
+            ColDef = ColDef & "[" & SqlTable.Key(I) & "] TEXT(255)"
         End If
     Next I
 
