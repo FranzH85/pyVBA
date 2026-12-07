@@ -155,7 +155,7 @@ End Sub
 ' - ignoriert Klammern innerhalb von Strings: " ... } ... "
 ' ==========================================================
 Function GetInnerObjectText(ByVal jsonText_ As String, Type_ As String, EndPos_ As Long) As String
-    Dim i As Long
+    Dim I As Long
     Dim j As Long
     Dim maxI As Long
     Dim StartPos As Long
@@ -179,8 +179,8 @@ Function GetInnerObjectText(ByVal jsonText_ As String, Type_ As String, EndPos_ 
         EndBracket = "]"
     End If
     
-    For i = 1 To maxI
-        CurrentSymbol = Mid$(jsonText_, i, 1)
+    For I = 1 To maxI
+        CurrentSymbol = Mid$(jsonText_, I, 1)
         
         ' -------------------------
         ' Quotes behandeln: " nur toggeln, wenn NICHT escaped (\")
@@ -188,7 +188,7 @@ Function GetInnerObjectText(ByVal jsonText_ As String, Type_ As String, EndPos_ 
         If CurrentSymbol = """" Then
             
             BackslashCount = 0
-            j = i - 1
+            j = I - 1
             
             Do While j >= 1 And Mid$(jsonText_, j, 1) = "\"
                 BackslashCount = BackslashCount + 1
@@ -211,7 +211,7 @@ Function GetInnerObjectText(ByVal jsonText_ As String, Type_ As String, EndPos_ 
             
             If CurrentSymbol = StarBracket Then
                 If CountOfBracket = 0 Then
-                    StartPos = i
+                    StartPos = I
                     CountOfBracket = 1
                 Else
                     CountOfBracket = CountOfBracket + 1
@@ -222,7 +222,7 @@ Function GetInnerObjectText(ByVal jsonText_ As String, Type_ As String, EndPos_ 
             If CurrentSymbol = EndBracket Then
                 CountOfBracket = CountOfBracket - 1
                 If CountOfBracket = 0 Then
-                    EndPos_ = i
+                    EndPos_ = I
                     Exit For
                 End If
             End If
@@ -230,7 +230,7 @@ Function GetInnerObjectText(ByVal jsonText_ As String, Type_ As String, EndPos_ 
         End If
         
 Go2NextI:
-    Next i
+    Next I
     
     ' ==========================
     ' SICHERHEIT: soll krachen!
@@ -265,7 +265,7 @@ Go2NextI:
 End Function
 
 Function GetInnerStringText(ByVal jsonText_ As String, EndPos_ As Long) As String
-    Dim i As Long
+    Dim I As Long
     Dim j As Long
     Dim maxI As Long
     
@@ -283,8 +283,8 @@ Function GetInnerStringText(ByVal jsonText_ As String, EndPos_ As Long) As Strin
     
     If maxI = 0 Then Exit Function
     
-    For i = 1 To maxI
-        CurrentSymbol = Mid$(jsonText_, i, 1)
+    For I = 1 To maxI
+        CurrentSymbol = Mid$(jsonText_, I, 1)
         
         ' -------------------------------------------------------
         ' 1) Start-Quote suchen (erstes nicht-escaped " ist Start)
@@ -297,7 +297,7 @@ Function GetInnerStringText(ByVal jsonText_ As String, EndPos_ As Long) As Strin
             End If
             
             If CurrentSymbol = """" Then
-                StartPos = i
+                StartPos = I
             Else
                 ' wenn du NUR Whitespace vor dem String erlaubst:
                 ' Exit Function
@@ -314,7 +314,7 @@ Function GetInnerStringText(ByVal jsonText_ As String, EndPos_ As Long) As Strin
         If CurrentSymbol = """" Then
             
             BackslashCount = 0
-            j = i - 1
+            j = I - 1
             
             Do While j >= 1 And Mid$(jsonText_, j, 1) = "\"
                 BackslashCount = BackslashCount + 1
@@ -324,13 +324,13 @@ Function GetInnerStringText(ByVal jsonText_ As String, EndPos_ As Long) As Strin
             QuoteIsEscaped = (BackslashCount Mod 2 = 1)
             
             If Not QuoteIsEscaped Then
-                EndPos_ = i
+                EndPos_ = I
                 Exit For
             End If
         End If
         
 Go2NextI:
-    Next i
+    Next I
     
     ' -------------------------------------------------------
     ' 3) Wenn kein Ende gefunden -> Fehler (wie gewünscht)
@@ -422,7 +422,7 @@ Function GetInnerNull(ByVal jsonText_ As String, EndPos_ As Long) As Variant
 End Function
 
 Function GetKey(ByVal jsonText_ As String, EndPos_ As Long, ValueType_ As String) As String
-    Dim i As Long
+    Dim I As Long
     Dim j As Long
     Dim maxI As Long
     
@@ -445,32 +445,32 @@ Function GetKey(ByVal jsonText_ As String, EndPos_ As Long, ValueType_ As String
     ' -------------------------------------------------------
     ' 1) Key-Startquote " suchen
     ' -------------------------------------------------------
-    For i = 1 To maxI
-        CurrentSymbol = Mid$(jsonText_, i, 1)
+    For I = 1 To maxI
+        CurrentSymbol = Mid$(jsonText_, I, 1)
         
         If CurrentSymbol = " " Or CurrentSymbol = vbTab Or CurrentSymbol = vbCr Or CurrentSymbol = vbLf Then
             GoTo Go2NextI_1
         End If
         
         If CurrentSymbol = """" Then
-            KeyStartPos = i
+            KeyStartPos = I
             Exit For
         End If
         
 Go2NextI_1:
-    Next i
+    Next I
     
     If KeyStartPos = 0 Then Exit Function
     
     ' -------------------------------------------------------
     ' 2) Key-Endquote suchen (\" beachten)
     ' -------------------------------------------------------
-    For i = KeyStartPos + 1 To maxI
-        CurrentSymbol = Mid$(jsonText_, i, 1)
+    For I = KeyStartPos + 1 To maxI
+        CurrentSymbol = Mid$(jsonText_, I, 1)
         
         If CurrentSymbol = """" Then
             BackslashCount = 0
-            j = i - 1
+            j = I - 1
             
             Do While j >= 1 And Mid$(jsonText_, j, 1) = "\"
                 BackslashCount = BackslashCount + 1
@@ -480,11 +480,11 @@ Go2NextI_1:
             QuoteIsEscaped = (BackslashCount Mod 2 = 1)
             
             If Not QuoteIsEscaped Then
-                KeyEndPos = i
+                KeyEndPos = I
                 Exit For
             End If
         End If
-    Next i
+    Next I
     
     If KeyEndPos = 0 Then
         Err.Raise vbObjectError + 650, "clsJson.GetKey", "Key-Ende (schließendes "") nicht gefunden."
@@ -495,8 +495,8 @@ Go2NextI_1:
     ' -------------------------------------------------------
     ' 3) ":" nach dem Key suchen
     ' -------------------------------------------------------
-    For i = KeyEndPos + 1 To maxI
-        CurrentSymbol = Mid$(jsonText_, i, 1)
+    For I = KeyEndPos + 1 To maxI
+        CurrentSymbol = Mid$(jsonText_, I, 1)
         
         If CurrentSymbol = " " Or CurrentSymbol = vbTab Or CurrentSymbol = vbCr Or CurrentSymbol = vbLf Then
             GoTo Go2NextI_3
@@ -510,27 +510,27 @@ Go2NextI_1:
         Err.Raise vbObjectError + 651, "clsJson.GetKey", "Kein ':' nach Key gefunden."
         
 Go2NextI_3:
-    Next i
+    Next I
     
-    If i > maxI Or Mid$(jsonText_, i, 1) <> ":" Then
+    If I > maxI Or Mid$(jsonText_, I, 1) <> ":" Then
         Err.Raise vbObjectError + 651, "clsJson.GetKey", "Kein ':' nach Key gefunden."
     End If
     
     ' -------------------------------------------------------
     ' 4) Value-Startposition finden (Whitespace nach ":" skippen)
     ' -------------------------------------------------------
-    For i = i + 1 To maxI
-        CurrentSymbol = Mid$(jsonText_, i, 1)
+    For I = I + 1 To maxI
+        CurrentSymbol = Mid$(jsonText_, I, 1)
         
         If CurrentSymbol = " " Or CurrentSymbol = vbTab Or CurrentSymbol = vbCr Or CurrentSymbol = vbLf Then
             GoTo Go2NextI_4
         End If
         
-        EndPos_ = i
+        EndPos_ = I
         Exit For
         
 Go2NextI_4:
-    Next i
+    Next I
     
     If EndPos_ = 0 Then
         Err.Raise vbObjectError + 652, "clsJson.GetKey", "Kein Value nach ':' gefunden."
@@ -559,7 +559,7 @@ Go2NextI_4:
 End Function
 
 Function GetTyp(ByVal jsonText_ As String) As String
-    Dim i As Long
+    Dim I As Long
     Dim maxI As Long
     Dim CurrentSymbol As String
     
@@ -569,8 +569,8 @@ Function GetTyp(ByVal jsonText_ As String) As String
     If maxI = 0 Then Exit Function
     
     ' erstes relevantes Zeichen suchen (Whitespace skip)
-    For i = 1 To maxI
-        CurrentSymbol = Mid$(jsonText_, i, 1)
+    For I = 1 To maxI
+        CurrentSymbol = Mid$(jsonText_, I, 1)
         
         If CurrentSymbol = " " Or CurrentSymbol = vbTab Or CurrentSymbol = vbCr Or CurrentSymbol = vbLf Then
             GoTo Go2NextI
@@ -579,11 +579,11 @@ Function GetTyp(ByVal jsonText_ As String) As String
         Exit For
         
 Go2NextI:
-    Next i
+    Next I
     
-    If i > maxI Then Exit Function
+    If I > maxI Then Exit Function
     
-    CurrentSymbol = Mid$(jsonText_, i, 1)
+    CurrentSymbol = Mid$(jsonText_, I, 1)
     
     ' nur Typ setzen und fertig
     If CurrentSymbol = """" Then
@@ -628,7 +628,7 @@ End Function
 ' DIE ECHTE REKURSIVE FUNKTION (ruft sich selbst für Unterobjekte auf)
 ' ==============================================================================
 Private Function BuildJsonRecursive(CurrentContainer_ As cPyDicList) As String
-    Dim i As Long
+    Dim I As Long
     Dim OutStr As String
     Dim Val As Variant
     Dim ElementStr As String
@@ -636,15 +636,15 @@ Private Function BuildJsonRecursive(CurrentContainer_ As cPyDicList) As String
     
     OutStr = ""
     ' Schleife über alle Elemente des aktuell übergebenen Containers
-    For i = 0 To CurrentContainer_.Imax
+    For I = 0 To CurrentContainer_.Imax
         
         ElementStr = ""
         
         ' REKURSIONSSCHRITT: Wenn der Wert ein weiteres cPyDicList-Objekt ist
-        If IsObject(CurrentContainer_.ValueIndex(i)) Then
-            ElementStr = BuildJsonRecursive(CurrentContainer_.ValueIndex(i))
+        If IsObject(CurrentContainer_.ValueIndex(I)) Then
+            ElementStr = BuildJsonRecursive(CurrentContainer_.ValueIndex(I))
         Else
-            Val = CurrentContainer_.ValueIndex(i)
+            Val = CurrentContainer_.ValueIndex(I)
             ' Basis-Datentypen konvertieren
             Select Case VarType(Val)
                 Case vbString
@@ -675,13 +675,13 @@ Private Function BuildJsonRecursive(CurrentContainer_ As cPyDicList) As String
         If CurrentContainer_.MyTyp = "Array" Then
             OutStr = OutStr & ElementStr
         Else
-            OutStr = OutStr & """" & CurrentContainer_.Key(i) & """:" & ElementStr
+            OutStr = OutStr & """" & CurrentContainer_.Key(I) & """:" & ElementStr
         End If
         
-        If i < CurrentContainer_.Imax Then
+        If I < CurrentContainer_.Imax Then
             OutStr = OutStr & ","
         End If
-    Next i
+    Next I
     
     ' Klammern für die aktuelle Rekursions-Ebene schließen
     If CurrentContainer_.MyTyp = "Array" Then
