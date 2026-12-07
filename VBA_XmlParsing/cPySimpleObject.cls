@@ -110,3 +110,11 @@ Attribute Value.VB_UserMemId = 0
         localValue = Value_
     End If
 End Property
+
+Public Property Get Imax() As Long
+    Imax = -1
+End Property
+
+Public Property Get Count() As Long
+    Count = 0
+End Property
