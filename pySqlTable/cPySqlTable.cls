@@ -73,18 +73,23 @@ Attribute Value.VB_UserMemId = 0
 End Property
 
 Sub Append(ColumnName As String, Optional Value As Variant = Null, Optional ColumnType As Long = 0)
-    
+    Dim I As Long
+        
     SqlTable.Append ColumnName, New cPyDicList
     SqlTable.LastValue.MyTyp = ColumnType
     
     If Not IsNull(Value) Then
         SqlTable.LastValue.SetNewMaxIndex 0
         SqlTable.LastValue.UpdateWithIndex 0, "", Value
-        Exit Sub
     End If
     
     If SqlTable.Imax > 0 Then
         SqlTable.LastValue.SetNewMaxIndex SqlTable.ValueIndex(0).Imax
+        If Not IsNull(Value) Then
+            For I = 1 To SqlTable.ValueIndex(0).Imax
+                SqlTable.LastValue.UpdateWithIndex I, "", Value
+            Next I
+        End If
     End If
 End Sub
 
