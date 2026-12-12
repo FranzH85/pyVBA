@@ -51,6 +51,55 @@ Option Explicit
 
 Public JsonObjekt As cPyDicList
 
+Private Sub Class_Initialize()
+    Set JsonObjekt = New cPyDicList
+    JsonObjekt.MyTyp = setObjectString
+End Sub
+
+' ==========================
+' Properties (Eigenschaften)
+' ==========================
+Public Property Get Value(Key_ As String) As Variant
+Attribute Value.VB_UserMemId = 0
+    Dim I As Long
+    I = JsonObjekt.GetKeyIndex(Key_)
+    If I > -1 Then
+        If IsObject(JsonObjekt.ValueIndex(I)) Then
+            Set Value = JsonObjekt.ValueIndex(I)
+        Else
+            Value = JsonObjekt.ValueIndex(I)
+        End If
+        Exit Property
+    End If
+    Value = Empty
+End Property
+ 
+Public Property Let Value(Key_ As String, Value_ As Variant)
+Attribute Value.VB_UserMemId = 0
+    Dim I As Long
+    I = JsonObjekt.GetKeyIndex(Key_)
+    If I > -1 Then
+        If IsObject(Value_) Then
+            Set JsonObjekt.ValueIndex(I) = Value_
+        Else
+            JsonObjekt.ValueIndex(I) = Value_
+        End If
+    End If
+End Property
+
+Public Property Set Value(Key_ As String, Value_ As Variant)
+Attribute Value.VB_UserMemId = 0
+    Dim I As Long
+    I = JsonObjekt.GetKeyIndex(Key_)
+    If I > -1 Then
+        If IsObject(Value_) Then
+            Set JsonObjekt.ValueIndex(I) = Value_
+        Else
+            JsonObjekt.ValueIndex(I) = Value_
+        End If
+    End If
+End Property
+
 Public Property Get setObjectString() As String
     setObjectString = "Object"
 End Property
@@ -733,5 +782,3 @@ Sub Save(FilePath_ As String)
         Set oStreamBinary = Nothing
     #End If
 End Sub
-
-
