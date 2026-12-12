@@ -184,18 +184,21 @@ Sub GetSelectNoNameInit(TableName_ As String, Optional WHERE_ As String, Optiona
     
 End Sub
 
-Sub GetSelectToXmlAttributesStruct(TagsName_ As String, TableName_ As String, Optional WHERE_ As String, Optional DISTINCT_ As Boolean, Optional OrderBy_ As String, Optional DbPath_ As String = "")
+Private Function GetSelectToX(rs_ As Object, TableName_ As String, Optional WHERE_ As String, Optional DISTINCT_ As Boolean, Optional OrderBy_ As String, Optional DbPath_ As String = "") As Object
     Dim dbe As Object
     Dim db As Object
-    Dim rs As Object
     Dim I As Long
     Dim SqlString As String
 
-    SqlString = SqlTable.Key(0)
-
-    For I = 1 To SqlTable.Imax
-        SqlString = SqlString & ", " & SqlTable.Key(I)
-    Next I
+    If SqlTable.Imax > -1 Then
+        SqlString = SqlTable.Key(0)
+    
+        For I = 1 To SqlTable.Imax
+            SqlString = SqlString & ", " & SqlTable.Key(I)
+        Next I
+    Else
+        SqlString = "*"
+    End If
 
     If DISTINCT_ Then
         SqlString = "SELECT DISTINCT " & SqlString
@@ -218,8 +221,27 @@ Sub GetSelectToXmlAttributesStruct(TagsName_ As String, TableName_ As String, Op
     Set dbe = GetDbEngine(DbPath_)
     If DbPath_ = "" Then Set db = dbe(0)(0) Else Set db = dbe.OpenDatabase(DbPath_)
 
-    Set rs = db.OpenRecordset(SqlString, dbOpenDynaset, dbSeeChanges)
+    Set rs_ = db.OpenRecordset(SqlString, dbOpenDynaset, dbSeeChanges)
+    Set GetSelectToX = db
+End Function
+
+Sub GetSelectToXmlAttributesStruct(TagsName_ As String, TableName_ As String, Optional WHERE_ As String, Optional DISTINCT_ As Boolean, Optional OrderBy_ As String, Optional DbPath_ As String = "")
+    Dim db As Object
+    Dim rs As Object
+
+    Set db = GetSelectToX(rs, TableName_, WHERE_, DISTINCT_, OrderBy_, DbPath_)
     ReadRowsToXmlAttributesStruct rs, TagsName_
+    rs.Close
+    If DbPath_ <> "" Then db.Close
+    
+End Sub
+
+Sub GetSelectToJsonStruct(TableName_ As String, Optional WHERE_ As String, Optional DISTINCT_ As Boolean, Optional OrderBy_ As String, Optional DbPath_ As String = "")
+    Dim db As Object
+    Dim rs As Object
+
+    Set db = GetSelectToX(rs, TableName_, WHERE_, DISTINCT_, OrderBy_, DbPath_)
+    ReadRowsToJsonStruct rs
     rs.Close
     If DbPath_ <> "" Then db.Close
     
@@ -335,13 +357,13 @@ Sub ReadRowsToXmlAttributesStruct(ByRef rs As Variant, TagsName_ As String)
     rs.MoveFirst
     Data = rs.GetRows(Imax)
     
-    maxColumn = SqlTable.Imax
+    maxColumn = rs.Fields.Count - 1
     ReDim MyColumnName(maxColumn)
     
     For I = 0 To maxColumn
-        MyColumnName(I) = SqlTable.Key(I)
+        MyColumnName(I) = rs.Fields(I).Name
     Next I
-    
+
     Set SqlTable = New cPyDicList
     
     Imax = Imax - 1
@@ -361,6 +383,89 @@ Sub ReadRowsToXmlAttributesStruct(ByRef rs As Variant, TagsName_ As String)
     
 End Sub
 
+Sub ReadRowsToJsonStruct(ByRef rs As Variant)
+    Dim I As Long
+    Dim Imax As Long
+    Dim I2 As Long
+    Dim Data As Variant
+    Dim maxColumn As Long
+    Dim currentData As Variant
+    
+    maxColumn = rs.Fields.Count - 1
+    
+    If maxColumn < 0 Then
+        SetNewMaxIndex -1
+        Exit Sub
+    End If
+    
+    Set SqlTable = New cPyDicList
+    SqlTable.MyTyp = "Object"
+    
+    SqlTable.SetNewMaxIndex 1
+    
+    SqlTable.UpdateWithIndex 0, "columns", New cPyDicList
+    SqlTable.ValueIndex(0).MyTyp = "Array"
+    
+    SqlTable.ValueIndex(0).SetNewMaxIndex maxColumn
+    
+    For I = 0 To maxColumn
+        SqlTable.ValueIndex(0).UpdateWithIndex I, rs.Fields(I).Name, New cPyDicList
+        SqlTable.ValueIndex(0).ValueIndex(I).MyTyp = "Object"
+        
+        SqlTable.ValueIndex(0).ValueIndex(I).SetNewMaxIndex 4
+        
+        SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 0, "field", rs.Fields(I).Name
+        SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 1, "headerName", rs.Fields(I).Name
+        
+        Select Case rs.Fields(I).Type
+            Case 1, 11
+                SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 2, "type", "boolean"
+            Case 2, 3, 4, 5, 6, 7, 14, 16, 17, 18, 19, 20, 21, 131, 139
+                SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 2, "type", "number"
+            Case 8, 22, 23, 64, 133, 134, 135
+                SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 2, "type", "date"
+            Case 10, 12, 15, 72, 129, 130, 200, 201, 202, 203
+                SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 2, "type", "text"
+            Case 9, 101, 128, 204, 205
+                SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 2, "type", "binary"
+            Case Else
+                SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 2, "type", "text"
+        End Select
+        
+        SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 3, "editable", True
+        SqlTable.ValueIndex(0).ValueIndex(I).UpdateWithIndex 4, "width", 150
+        
+    Next I
+    
+    SqlTable.UpdateWithIndex 1, "rows", New cPyDicList
+    SqlTable.ValueIndex(1).MyTyp = "Array"
+    
+    If rs.EOF Then
+        Exit Sub
+    End If
+
+    rs.MoveLast
+    Imax = rs.RecordCount
+    rs.MoveFirst
+    Data = rs.GetRows(Imax)
+
+    Imax = Imax - 1
+    
+    SqlTable.ValueIndex(1).SetNewMaxIndex Imax
+
+    For I = 0 To Imax
+        SqlTable.ValueIndex(1).UpdateWithIndex I, "", New cPyDicList
+        SqlTable.ValueIndex(1).ValueIndex(I).MyTyp = "Object"
+        
+        SqlTable.ValueIndex(1).ValueIndex(I).SetNewMaxIndex maxColumn
+
+        For I2 = 0 To maxColumn
+            currentData = Data(I2, I)
+            SqlTable.ValueIndex(1).ValueIndex(I).UpdateWithIndex I2, rs.Fields(I2).Name, currentData
+        Next I2
+    Next I
+    
+End Sub
 
 Sub Insert(TableName_ As String, Optional DbPath_ As String = "")
     Dim dbe As Object
